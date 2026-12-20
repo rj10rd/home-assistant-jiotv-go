@@ -1,5 +1,5 @@
 name: "JioTV Go"
-version: "3.22.0"
+version: "3.22.0.1"
 slug: "jiotv_go"
 description: "Stream JioTV Live TV via web UI, M3U IPTV playlist, and EPG inside Home Assistant"
 url: "https://github.com/jiotv-go/jiotv_go"

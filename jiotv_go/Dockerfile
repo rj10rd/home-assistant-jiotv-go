@@ -5,7 +5,7 @@ ARG BUILD_ARCH
 ARG TARGETARCH
 ARG JIOTV_GO_VERSION=v3.22.0
 
-RUN apk add --no-cache ca-certificates curl jq tzdata tini && \
+RUN apk add --no-cache ca-certificates curl jq tzdata && \
     ARCH_IN="${BUILD_ARCH:-${TARGETARCH:-amd64}}" && \
     case "${ARCH_IN}" in \
       amd64)          GO_ARCH="amd64" ;; \
@@ -23,4 +23,4 @@ RUN chmod +x /usr/local/bin/ha-entrypoint.sh
 WORKDIR /data/jiotv_go
 EXPOSE 5001
 
-ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/ha-entrypoint.sh"]
+ENTRYPOINT ["/usr/local/bin/ha-entrypoint.sh"]
