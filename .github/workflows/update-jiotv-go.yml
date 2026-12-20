@@ -1,0 +1,86 @@
+name: Update JioTV Go
+
+on:
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    name: Check upstream JioTV Go release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Fetch latest JioTV Go release
+        id: latest
+        run: |
+          set -euo pipefail
+          tag="$(curl -fsSL https://api.github.com/repos/jiotv-go/jiotv_go/releases/latest | jq -r '.tag_name')"
+          if [ -z "$tag" ] || [ "$tag" = "null" ]; then
+            echo "Failed to fetch latest release tag" >&2
+            exit 1
+          fi
+          version="${tag#v}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Latest upstream release: $tag (add-on version: $version)"
+
+      - name: Check if update is needed
+        id: check
+        run: |
+          set -euo pipefail
+          current_tag="$(awk -F= '/^ARG JIOTV_GO_VERSION=/{print $2}' jiotv_go/Dockerfile)"
+          if [ "$current_tag" = "${{ steps.latest.outputs.tag }}" ]; then
+            echo "Already at ${{ steps.latest.outputs.tag }}"
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Update available: $current_tag -> ${{ steps.latest.outputs.tag }}"
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify release binaries exist
+        if: steps.check.outputs.needed == 'true'
+        run: |
+          set -euo pipefail
+          tag="${{ steps.latest.outputs.tag }}"
+          for arch in amd64 arm64 arm 386; do
+            url="https://github.com/jiotv-go/jiotv_go/releases/download/${tag}/jiotv_go-linux-${arch}"
+            curl -fsSLI "$url" >/dev/null
+            echo "Verified asset: $url"
+          done
+
+      - name: Update add-on manifests
+        if: steps.check.outputs.needed == 'true'
+        run: |
+          set -euo pipefail
+          tag="${{ steps.latest.outputs.tag }}"
+          version="${{ steps.latest.outputs.version }}"
+
+          sed -i "s|^ARG JIOTV_GO_VERSION=.*|ARG JIOTV_GO_VERSION=${tag}|" jiotv_go/Dockerfile
+          sed -i "s|^version: .*|version: \"${version}\"|" jiotv_go/config.yaml
+
+          tmp_changelog="$(mktemp)"
+          {
+            echo "# Changelog"
+            echo ""
+            echo "## ${version}"
+            echo ""
+            echo "- Update JioTV Go binary to [\`${tag}\`](https://github.com/jiotv-go/jiotv_go/releases/tag/${tag})."
+            tail -n +2 jiotv_go/CHANGELOG.md
+          } > "$tmp_changelog"
+          mv "$tmp_changelog" jiotv_go/CHANGELOG.md
+
+      - name: Commit and push update
+        if: steps.check.outputs.needed == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add jiotv_go/Dockerfile jiotv_go/config.yaml jiotv_go/CHANGELOG.md
+          git commit -m "chore(jiotv_go): update to ${{ steps.latest.outputs.tag }}"
+          git push

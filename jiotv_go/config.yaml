@@ -1,0 +1,49 @@
+name: "JioTV Go"
+version: "3.22.0"
+slug: "jiotv_go"
+description: "Stream JioTV Live TV via web UI, M3U IPTV playlist, and EPG inside Home Assistant"
+url: "https://github.com/jiotv-go/jiotv_go"
+arch:
+  - aarch64
+  - amd64
+  - armv7
+  - i386
+init: false
+startup: application
+boot: auto
+webui: "http://[HOST]:[PORT:5001]"
+ports:
+  5001/tcp: 5001
+ports_description:
+  5001/tcp: "JioTV Go Web UI, IPTV M3U Playlist & Stream Server"
+map:
+  - type: addon_config
+    read_only: false
+  - type: share
+    read_only: true
+options:
+  epg: false
+  drm: true
+  disable_ts_handler: false
+  disable_url_encryption: false
+  disable_logout: false
+  title: "JioTV Go"
+  proxy: ""
+  custom_channels_file: ""
+  default_categories: ""
+  default_languages: ""
+  log_to_stdout: true
+  debug: false
+schema:
+  epg: "bool"
+  drm: "bool"
+  disable_ts_handler: "bool"
+  disable_url_encryption: "bool"
+  disable_logout: "bool"
+  title: "str?"
+  proxy: "str?"
+  custom_channels_file: "str?"
+  default_categories: "str?"
+  default_languages: "str?"
+  log_to_stdout: "bool"
+  debug: "bool"

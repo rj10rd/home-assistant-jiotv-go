@@ -1,0 +1,51 @@
+configuration:
+  epg:
+    name: Enable EPG
+    description: >-
+      Generate and serve the Electronic Program Guide at /epg.xml.gz.
+  drm:
+    name: Enable DRM Support
+    description: >-
+      Enable DRM playback support (recommended; required by most JioTV channels).
+  disable_ts_handler:
+    name: Disable TS Handler (Direct Stream)
+    description: >-
+      Serve TS segments directly from JioTV APIs instead of proxying through
+      JioTV Go (reduces server load, but clients must reach JioTV directly).
+  disable_url_encryption:
+    name: Disable URL Encryption
+    description: >-
+      Disable encrypted stream URLs. Keep disabled (false) for better security.
+  disable_logout:
+    name: Disable Logout Button
+    description: >-
+      Prevent logging out of the JioTV account from the web interface.
+  title:
+    name: Web UI Title
+    description: >-
+      Custom title displayed in the JioTV Go web interface and browser tab.
+  proxy:
+    name: Proxy URL
+    description: >-
+      Optional HTTP or SOCKS5 proxy URL (e.g. socks5://user:pass@host:port).
+  custom_channels_file:
+    name: Custom Channels File
+    description: >-
+      Optional path to custom channels JSON/YAML (e.g. /config/custom-channels.json
+      or /share/custom-channels.json).
+  default_categories:
+    name: Default Category IDs
+    description: >-
+      Optional comma-separated category IDs shown by default (e.g. 5,6).
+  default_languages:
+    name: Default Language IDs
+    description: >-
+      Optional comma-separated language IDs shown by default (e.g. 1,6).
+  log_to_stdout:
+    name: Log to Standard Output
+    description: >-
+      Print JioTV Go server logs in the Home Assistant add-on Log tab.
+  debug:
+    name: Debug Logging
+    description: >-
+      Enable verbose debug logging.
